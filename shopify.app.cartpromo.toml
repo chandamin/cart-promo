@@ -4,6 +4,9 @@ client_id = "d798bdb471b2da24038540e498eff24f"
 name = "cartpromo"
 application_url = "https://phpstack-1272348-6664469.cloudwaysapps.com"
 embedded = true
+# Only the root shopify.web.toml belongs to this app: without this the CLI also
+# picks up the ones of other projects kept in subfolders.
+web_directories = [ "." ]
 
 [build]
 automatically_update_urls_on_dev = true
@@ -39,5 +42,10 @@ redirect_urls = [ "https://phpstack-1272348-6664469.cloudwaysapps.com/api/auth" 
 url = "https://phpstack-1272348-6664469.cloudwaysapps.com/proxy"
 subpath = "cartpromo"
 prefix = "apps"
+
+[network_access]
+# Servers the app's storefront code contacts, other than Shopify and the store itself.
+# None: the theme embed only calls the store's own domain (cart and app proxy).
+allowed_sources = []
 
 
