@@ -14,7 +14,7 @@ export default function App() {
   const { apiKey } = useLoaderData();
 
   return (
-    <AppProvider embedded apiKey={apiKey}>
+    <AppProvider apiKey={apiKey}>
       <s-app-nav>
         <s-link href="/app/promotions" rel="home">Promotions</s-link>
         <s-link href="/app/api">API</s-link>

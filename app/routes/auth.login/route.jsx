@@ -7,7 +7,9 @@ import { loginErrorMessage } from "./error.server";
 export const loader = async ({ request }) => {
   const errors = loginErrorMessage(await login(request));
 
-  return { errors };
+  // AppProvider needs the key even though this page isn't embedded.
+  // eslint-disable-next-line no-undef
+  return { errors, apiKey: process.env.SHOPIFY_API_KEY || "" };
 };
 
 export const action = async ({ request }) => {
@@ -25,7 +27,7 @@ export default function Auth() {
   const { errors } = actionData || loaderData;
 
   return (
-    <AppProvider embedded={false}>
+    <AppProvider apiKey={loaderData.apiKey}>
       <s-page>
         <Form method="post">
           <s-section heading="Log in">
