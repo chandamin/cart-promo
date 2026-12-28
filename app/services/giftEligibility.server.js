@@ -57,8 +57,9 @@ export async function evaluateGiftRules(admin, shop, cartLines, appliedCodes = [
   }
 
   const offered = await withSellableGiftsOnly(admin, qualifying);
-  // Rules saved through the API before gifts were given a title and image.
-  for (const q of offered) q.gifts = await withGiftDetails(admin, q.gifts);
+  // Rules saved through the API before gifts were given a title and image, or
+  // with a picture URL that no longer loads: show Shopify's own picture.
+  for (const q of offered) q.gifts = await withGiftDetails(admin, q.gifts, { refreshImages: true });
 
   return { qualifying: offered, giftVariantIds: [...giftVariantIds] };
 }
