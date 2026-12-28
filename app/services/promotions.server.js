@@ -47,7 +47,7 @@ export async function saveRule(admin, shop, id, input) {
   // A gift saved through the API has no title or image: look them up so the
   // storefront popup can show the product.
   if (record.type === "FREE_GIFT") {
-    record.config = { ...record.config, gifts: await withGiftDetails(admin, record.config.gifts) };
+    record.config = { ...record.config, gifts: await withGiftDetails(admin, record.config.gifts, { refreshImages: true }) };
   }
   const existing = id === "new" ? null : await getRule(shop, id);
 

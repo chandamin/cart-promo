@@ -11,15 +11,25 @@ const needsDetails = (gift) => !gift.title || !gift.image;
  * What the caller already supplied is kept. If the lookup fails the gifts come
  * back unchanged: a gift without a picture still works, so a transient API
  * error must not block saving or offering it.
+ *
+ * With `refreshImages` the picture is always Shopify's own for that variant,
+ * since an image URL a caller made up or that went stale 404s in the popup.
+ * The caller's picture is only kept when Shopify has none to give.
  */
-export async function withGiftDetails(admin, gifts) {
-  const missing = (gifts ?? []).filter((gift) => gift?.variantId && needsDetails(gift));
-  if (!missing.length) return gifts;
+export async function withGiftDetails(admin, gifts, { refreshImages = false } = {}) {
+  const wanted = (gifts ?? []).filter(
+    (gift) => gift?.variantId && (refreshImages || needsDetails(gift)),
+  );
+  if (!wanted.length) return gifts;
 
-  const details = await fetchVariantDetails(admin, [...new Set(missing.map((gift) => gift.variantId))]);
+  const details = await fetchVariantDetails(admin, [...new Set(wanted.map((gift) => gift.variantId))]);
   return gifts.map((gift) => {
     const found = details.get(gift.variantId);
-    if (!found || !needsDetails(gift)) return gift;
+    if (!found) return gift;
+    if (refreshImages) {
+      return { ...gift, title: gift.title || found.title, image: found.image ?? gift.image ?? null };
+    }
+    if (!needsDetails(gift)) return gift;
     return { ...gift, title: gift.title || found.title, image: gift.image || found.image };
   });
 }

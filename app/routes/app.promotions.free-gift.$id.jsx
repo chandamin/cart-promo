@@ -4,6 +4,7 @@ import { useAppBridge } from "@shopify/app-bridge-react";
 import { authenticate } from "../shopify.server";
 import { getRule, listRules } from "../services/promotionRules.server";
 import { saveRule } from "../services/promotions.server";
+import { withGiftDetails } from "../services/giftDetails.server";
 import { fetchShopDomain, fetchShopTimezone } from "../services/shop.server";
 import { ConditionPicker } from "../components/ConditionPicker";
 import { GiftPicker } from "../components/GiftPicker";
@@ -46,6 +47,11 @@ export const loader = async ({ request, params }) => {
     return { rule: BLANK_RULE, isNew: true, timeZone, shopDomain, otherActive };
   }
   const rule = await getRule(session.shop, params.id);
+  // Show Shopify's current picture for each gift, so one saved with a dead
+  // image URL is repaired on screen and stays repaired once the rule is saved.
+  if (rule?.config?.gifts?.length) {
+    rule.config = { ...rule.config, gifts: await withGiftDetails(admin, rule.config.gifts, { refreshImages: true }) };
+  }
   return { rule, isNew: false, timeZone, shopDomain, otherActive };
 };
 
